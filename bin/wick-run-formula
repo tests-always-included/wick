@@ -22,17 +22,14 @@ wickRunFormula() {
     formulaNumber=$2
     shift 2
 
-    # Only use echo - do not log this to the file because the arguments
-    # may contain secret keys.  Logging just the formula's name would be
-    # acceptable.
-    echo "Executing formula $formulaNumber: $formula"
-
     # See escaping note above
     eval "WICK_FORMULA_DIR=($formula)"
     export WICK_FORMULA_DIR=${WICK_FORMULA_DIR[0]%/*}
     export WICK_FORMULA_NAME=${WICK_FORMULA_DIR##*/}
 
-    # This one is safe to log because arguments have been removed.
+    # Never show $formula because the arguments may contain secret keys and
+    # the output of provisioning is often kept in a log.
+    echo "Executing formula $formulaNumber: $WICK_FORMULA_NAME"
     wickDebug "Executing formula $formulaNumber (arguments not shown): $WICK_FORMULA_NAME"
 
     # See escaping note in function header
@@ -57,15 +54,10 @@ wickRunFormula() {
     if [[ "$result" -ne 0 ]]; then
         # The formula name is safe to log.
         wickError "FAILURE DETECTED: $WICK_FORMULA_NAME"
-
-        # Only use echo when using $formula because the arguments may contain
-        # secret keys.
-        echo "Formula failure: $formula"
+        echo "Formula failure: $WICK_FORMULA_NAME"
 
         return 1
     fi
 
-    # Only use echo - do not log this to the file because the arguments
-    # may contain secret keys.
-    echo "Formula success: $formula"
+    echo "Formula success: $WICK_FORMULA_NAME"
 }

@@ -144,8 +144,10 @@ wickMakeUser() {
         fi
 
         if [[ -n "$groupList" ]]; then
-            args[${args[@]}]=-G
-            args[${args[@]}]=$groupList
+            # Without -a, the user is removed from all other groups.
+            args[${#args[@]}]=-a
+            args[${#args[@]}]=-G
+            args[${#args[@]}]=$groupList
         fi
 
         if [[ "${#args[@]}" -gt 1 ]]; then

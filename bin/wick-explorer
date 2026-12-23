@@ -51,7 +51,6 @@ wickExplorer() {
     wickDebug "Explorer stderr:"
     wickDebug "$(<"$tempdir/stderr")"
     wickDebug "End of explorer output"
-    wickKvSet "$cacheKey" "$(<"$tempdir/stdout")"
 
     if [[ "$statusCode" -ne 0 ]]; then
         wickError "Explorer failed: $explorer"
@@ -61,6 +60,7 @@ wickExplorer() {
     fi
 
     wickDebug "Explorer success"
+    wickKvSet "$cacheKey" "$(<"$tempdir/stdout")"
 
     local "$1" && wickIndirect "$1" "$(<"$tempdir/stdout")"
 }

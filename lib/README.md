@@ -461,7 +461,7 @@ Public: Download a URL, writing it to stdout or optionally saving it to a file. 
 * $2                - Optional, filename to write with the resulting content. When not specified, this writes to stdout.
 * --progress        - Show progress information during downloads.
 * --timeout=SECONDS - Give up after this many seconds elapse.
-* --username=USER   - Username to use for request. Adds the --user "USER:PASS" option with curl.
+* --username=USER   - Username to use for request.
 * --password=PASS   - Password to use for request.
 
 Examples
@@ -488,6 +488,12 @@ Internal: Download a file with curl.
 * $PASSWORD - Password to use for authentication.
 
 Returns non-zero on error.
+
+
+`args`
+------
+
+Always show errors, even when progress is not shown.
 
 
 `wickGetUrlWget()`
@@ -812,6 +818,12 @@ Examples
 Returns nothing.
 
 
+`pid`
+-----
+
+Bash 3 does not have BASHPID.  The parent of the command is this shell.
+
+
 `wickOnExitTrap()`
 ------------------
 
@@ -824,6 +836,12 @@ Examples
     wickOnExitTrap 1
 
 Returns nothing.
+
+
+`pid`
+-----
+
+Bash 3 does not have BASHPID.  The parent of the command is this shell.
 
 
 `wickPortUp()`
@@ -880,8 +898,10 @@ Returns nothing.
 Public: Generates a random alphanumeric string.
 
 * $1 - Name of variable that will receive the random string.
-* $2 - Integer length of the string to create.
+* $2 - Integer length of the string to create.  Defaults to 1.
 * $3 - Optional, set of characters for string generation.  Defaults to all lowercase, uppercase and digits.
+
+The characters come from /dev/urandom, so the result can be used for passwords.
 
 Examples
 
@@ -893,7 +913,13 @@ Examples
     wickRandomString hex 2 0123456789ABCDEF
     echo "Hex byte: $hex"
 
-Returns nothing.
+Returns nothing.  Fails when there is no source of random numbers.
+
+
+`limit`
+-------
+
+Numbers are from 0 to 65535.  Skip the highest ones when they would make some letters more likely than others.
 
 
 `wickSafeVariableName()`
@@ -1097,7 +1123,7 @@ Examples
 
     # Directory is automatically removed for you after this script.
 
-Returns nothing.
+Returns nothing.  Fails when the directory can not be created.
 
 
 `wickTestForArgumentCount()`

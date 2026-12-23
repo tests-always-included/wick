@@ -28,7 +28,7 @@ wickLoadRole() {
         return 1
     fi
 
-    echo "Using role $role ($*) at $location"
+    echo "Using role $role at $location"
     export WICK_ROLE_DIR=${location%/*}
     . "$location" "$@"
     unset WICK_ROLE_DIR

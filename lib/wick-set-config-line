@@ -81,7 +81,7 @@ wickSetConfigLine() {
     # but then forcibly add one newline because of the "echo"
     # on the left side.
     # shellcheck disable=SC2005
-    echo "$(grep -v "^$key[ =:]" < "$1" || :)" > "$tempfile" || return $?
+    echo "$(grep -v "^${key}[ =:]" < "$1" || :)" > "$tempfile" || return $?
 
     if [[ -n "$2" ]]; then
         echo "$2" >> "$tempfile" || return $?

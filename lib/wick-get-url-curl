@@ -11,9 +11,10 @@
 #
 # Returns non-zero on error.
 wickGetUrlCurl() {
-    local args redact redactedArgs
+    local args credentials
 
-    args=(curl -L -f)
+    # Always show errors, even when progress is not shown.
+    args=(curl -L -f -S)
 
     if [[ -z "$PROGRESS" ]]; then
         args[${#args[@]}]="-s"
@@ -30,20 +31,31 @@ wickGetUrlCurl() {
     fi
 
     if [[ -n "$USERNAME" ]]; then
-        args[${#args[@]}]="--user"
-        redact="${#args[@]}"
-        args[${#args[@]}]="$USERNAME:$PASSWORD"
+        # Everyone can see the arguments of a running command, so credentials
+        # are sent through stdin.
+        args[${#args[@]}]="--config"
+        args[${#args[@]}]="-"
     fi
 
     args[${#args[@]}]=$URL
 
-    #: Redacting password from debug log
-    redactedArgs=("${args[@]}")
+    wickDebug "wickGetUrl:" "${args[@]}" || return $?
 
-    if [[ -n "$USERNAME" ]]; then
-        redactedArgs["$redact"]="$USERNAME:XXXXXXX"
+    if [[ -z "$USERNAME" ]]; then
+        "${args[@]}"
+
+        return $?
     fi
 
-    wickDebug "wickGetUrl:" "${redactedArgs[@]}" || return $?
-    "${args[@]}"
+    credentials="$USERNAME:$PASSWORD"
+
+    if [[ "$credentials" == *[$'\r\n']* ]]; then
+        wickError "Credentials can not contain a newline"
+
+        return 1
+    fi
+
+    credentials=${credentials//\\/\\\\}
+    credentials=${credentials//\"/\\\"}
+    printf 'user = "%s"\n' "$credentials" | "${args[@]}"
 }

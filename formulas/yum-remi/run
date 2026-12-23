@@ -46,19 +46,19 @@ wickTempDir temp
 
     case "$package" in
         *.el4.*)
-            wickGetUrl "http://rpms.remirepo.net/enterprise/remi-release-4.rpm" remi-release.rpm
+            wickGetUrl "https://rpms.remirepo.net/enterprise/remi-release-4.rpm" remi-release.rpm
             ;;
 
         *.el5.*)
-            wickGetUrl "http://rpms.remirepo.net/enterprise/remi-release-5.rpm" remi-release.rpm
+            wickGetUrl "https://rpms.remirepo.net/enterprise/remi-release-5.rpm" remi-release.rpm
             ;;
 
         *.el6.*)
-            wickGetUrl "http://rpms.remirepo.net/enterprise/remi-release-6.rpm" remi-release.rpm
+            wickGetUrl "https://rpms.remirepo.net/enterprise/remi-release-6.rpm" remi-release.rpm
             ;;
 
         *.el7.*)
-            wickGetUrl "http://rpms.remirepo.net/enterprise/remi-release-7.rpm" remi-release.rpm
+            wickGetUrl "https://rpms.remirepo.net/enterprise/remi-release-7.rpm" remi-release.rpm
             ;;
     esac
 

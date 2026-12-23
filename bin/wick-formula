@@ -13,6 +13,10 @@ WICK_FORMULA_LIST_WITH_ARGS=()
 # arguments appended so try to avoid logging these.
 WICK_FORMULA_COMMANDS=()
 
+# Public: Names of the formulas in `WICK_FORMULA_COMMANDS`, without arguments
+# and in the same order.  This is safe to log.
+WICK_FORMULA_LIST_WITH_RUN=()
+
 # Public: Mark a formula as required for a given role or as a dependency
 # for other formulas.
 #
@@ -80,7 +84,8 @@ wickFormula() {
     # Only use echo - do not log this to the file because the arguments
     # may contain secret keys.  Logging just the formula's name would be
     # acceptable.
-    echo "Adding formula $formula$args ($location)"
+    # Arguments may have sensitive information, so they are not shown.
+    echo "Adding formula $formula ($location)"
     WICK_FORMULA_LIST[${#WICK_FORMULA_LIST[@]}]=$formula
     WICK_FORMULA_LIST_WITH_ARGS[${#WICK_FORMULA_LIST_WITH_ARGS[@]}]=$formulaEscaped$args
 
@@ -92,13 +97,15 @@ wickFormula() {
 
         # See escaping note in wickRunFormula for why we are unable to use
         #     . "$location/depends" $args
-        eval "wickStrictMode ; . \"$location/depends\" $args"
+        wickStrictMode
+        . "$location/depends" "$@"
         cd "$preservedPwd"
     fi
 
     if [[ -f "$location/run" ]]; then
         wickArgumentString temp "$location/run"
         WICK_FORMULA_COMMANDS[${#WICK_FORMULA_COMMANDS[@]}]=$temp$args
+        WICK_FORMULA_LIST_WITH_RUN[${#WICK_FORMULA_LIST_WITH_RUN[@]}]=$formula
     fi
 
     if [[ -d "$location/functions" ]]; then

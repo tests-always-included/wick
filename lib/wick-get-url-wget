@@ -11,7 +11,7 @@
 #
 # Returns non-zero on error.
 wickGetUrlWget() {
-    local args redact redactedArgs
+    local args configDir result
 
     args=(wget)
 
@@ -24,31 +24,37 @@ wickGetUrlWget() {
         args[${#args[@]}]="$TIMEOUT"
     fi
 
-    if [[ -n "$DEST" ]]; then
-        args[${#args[@]}]="-O"
-        args[${#args[@]}]="$DEST"
-    fi
-
-    if [[ -n "$USERNAME" ]]; then
-        args[${#args[@]}]="--user"
-        args[${#args[@]}]="$USERNAME"
-    fi
-
-    if [[ -n "$PASSWORD" ]]; then
-        args[${#args[@]}]="--password"
-        redact="${#args[@]}"
-        args[${#args[@]}]="$PASSWORD"
-    fi
+    # Without a destination, write to stdout like curl does.
+    args[${#args[@]}]="-O"
+    args[${#args[@]}]="${DEST:--}"
 
     args[${#args[@]}]=$URL
+    wickDebug "wickGetUrl:" "${args[@]}" || return $?
 
-    #: Redacting password from debug log
-    redactedArgs=("${args[@]}")
+    if [[ -z "$USERNAME$PASSWORD" ]]; then
+        "${args[@]}"
 
-    if [[ -n "$PASSWORD" ]]; then
-        redactedArgs["$redact"]=XXXXXXX
+        return $?
     fi
 
-    wickDebug "wickGetUrl:" "${redactedArgs[@]}" || return $?
-    "${args[@]}"
+    if [[ "$USERNAME$PASSWORD" == *[$'\r\n']* ]]; then
+        wickError "Credentials can not contain a newline"
+
+        return 1
+    fi
+
+    # Everyone can see the arguments of a running command, so credentials are
+    # added to a copy of the user's configuration in a private directory.
+    wickTempDir configDir || return $?
+
+    {
+        cat "${WGETRC:-${HOME-}/.wgetrc}" 2>/dev/null || :
+        printf '\nuser = %s\npassword = %s\n' "$USERNAME" "$PASSWORD"
+    } > "$configDir/wgetrc" || return $?
+
+    result=0
+    WGETRC="$configDir/wgetrc" "${args[@]}" || result=$?
+    rm -f "$configDir/wgetrc"
+
+    return $result
 }

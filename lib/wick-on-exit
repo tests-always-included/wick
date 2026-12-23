@@ -14,9 +14,16 @@
 #
 # Returns nothing.
 wickOnExit() {
-    local cmd length name
+    local cmd length name pid
 
-    name="WICK_ON_EXIT_$BASHPID"
+    # Bash 3 does not have BASHPID.  The parent of the command is this shell.
+    pid=${BASHPID-}
+
+    if [[ -z "$pid" ]]; then
+        pid=$(exec sh -c 'echo "$PPID"')
+    fi
+
+    name="WICK_ON_EXIT_$pid"
 
     if ! declare -p $name > /dev/null 2>&1; then
         eval "$name=()"
@@ -27,8 +34,8 @@ wickOnExit() {
     # latest release and with "set -eu", then I'd LOVE to know.
     eval "length=\${#""$name""[@]}"
     wickArgumentString cmd "$@" || return $?
-    wickDebug "Adding wickOnExit item [$BASHPID $length]: ${cmd}" || return $?
-    eval "$name[$length]=\$cmd"
+    wickDebug "Adding wickOnExit item [$pid $length]: ${cmd}" || return $?
+    eval "${name}[$length]=\$cmd"
 
     # Always set or reset the trap
     trap wickOnExitTrap EXIT

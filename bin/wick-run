@@ -36,7 +36,7 @@ wickRun() {
     while [[ $i -lt ${#WICK_FORMULA_COMMANDS[@]} ]]; do
         # Use echo here - do not log this list to a file because the commands
         # may have arguments that contain sensitive information.
-        echo "Order of formulas to execute [$((i + 1))]: ${WICK_FORMULA_COMMANDS[$i]}"
+        echo "Order of formulas to execute [$((i + 1))]: ${WICK_FORMULA_LIST_WITH_RUN[$i]}"
         i=$((i + 1))
     done
 

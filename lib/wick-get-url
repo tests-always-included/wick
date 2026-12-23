@@ -7,7 +7,7 @@
 #                     When not specified, this writes to stdout.
 # --progress        - Show progress information during downloads.
 # --timeout=SECONDS - Give up after this many seconds elapse.
-# --username=USER   - Username to use for request. Adds the --user "USER:PASS" option with curl.
+# --username=USER   - Username to use for request.
 # --password=PASS   - Password to use for request.
 #
 # Examples

@@ -11,12 +11,19 @@
 #
 # Returns nothing.
 wickOnExitTrap() {
-    local cmd itemArray length name
+    local cmd itemArray length name pid
 
-    name="WICK_ON_EXIT_$BASHPID"
+    # Bash 3 does not have BASHPID.  The parent of the command is this shell.
+    pid=${BASHPID-}
+
+    if [[ -z "$pid" ]]; then
+        pid=$(exec sh -c 'echo "$PPID"')
+    fi
+
+    name="WICK_ON_EXIT_$pid"
 
     if ! declare -p "$name" > /dev/null 2>&1; then
-        wickDebug "No array of wickOnExit traps [$BASHPID]"
+        wickDebug "No array of wickOnExit traps [$pid]"
 
         return
     fi
@@ -27,12 +34,12 @@ wickOnExitTrap() {
     eval "length=\${#$itemArray}"
 
     if [[ "$length" == 0 ]]; then
-        wickDebug "Empty list of wickOnExit traps [$BASHPID]"
+        wickDebug "Empty list of wickOnExit traps [$pid]"
 
         return
     fi
 
-    wickDebug "Running wickOnExit trap [$BASHPID]" || return $?
+    wickDebug "Running wickOnExit trap [$pid]" || return $?
 
     for cmd in "${!itemArray}"; do
         wickDebug "Running wickOnExit command: $cmd" || return $?

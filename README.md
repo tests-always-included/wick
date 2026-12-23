@@ -7,7 +7,9 @@ The idea is that you would write installation scripts for individual tasks.  We 
 
 This relies heavily on Bash concepts.  For help with understanding them, there is documentation covering the key [Bash concepts].
 
-[![Build Status][travis-badge]][travis-link]
+[![Test][test-badge]][test-link]
+
+**Status:** Wick is not actively developed.  Most of the included [formulas] were written for systems that no longer get updates, such as CentOS 5 to 7 and Ubuntu 14.04 to 18.04.  Check a formula before you use it.
 
 
 How do I get started?
@@ -93,9 +95,21 @@ Lastly, a lot of "fluff" or complexity has been eliminated.  For instance, you d
 Usage
 -----
 
-Well, assuming you have created some formulas and at least one role, you are able to run `wick`.
+Wick runs on the machine that it configures, usually as root.  It does not connect to other machines, so copy your files there first.  Get started by making a project that uses Wick as its [parent][Parents].
 
-    wick run your-role-name [role2 [...]]
+    git clone https://github.com/tests-always-included/wick.git
+    mkdir -p my-project/roles my-project/formulas/hello
+    cd my-project
+    ln -s ../wick parent
+
+    printf '%s\n' '#!/usr/bin/env bash' 'echo "Hello"' > formulas/hello/run
+    printf '%s\n' '#!/usr/bin/env bash' 'wickFormula hello' > roles/my-role
+
+    parent/bin/wick run my-role
+
+The first argument after `run` is the name of the role.  Everything after it is passed to the role's script.
+
+    wick run your-role-name [argument [...]]
 
 Now all you need to know is how to make [roles] and [formulas].  While you are at it, writing [tests] can also help prove that the installers work in a variety of environments.
 
@@ -108,7 +122,7 @@ Patches and updates are welcome, especially if they come with tests.  You run te
 To build the `README.md` files from the content of the other files, run `make`.  This also builds `TAGS` for Emacs and `tags` for Vim, though that requires Exuberant Ctags.  If you are on a Mac or another filesystem that does has case-insensitive files and if you use the tag files, run `make TAGS` or `make tags` after `make` to ensure you have the right file saved to your disk.
 
 
-[Ansible]: http://www.ansible.com/
+[Ansible]: https://www.ansible.com/
 [bash-booster]: http://www.bashbooster.net/
 [Bash Concepts]: doc/bash-concepts.md
 [Binaries]: bin/README.md
@@ -119,11 +133,11 @@ To build the `README.md` files from the content of the other files, run `make`. 
 [Libraries]: lib/README.md
 [Formulas]: formulas/README.md
 [Parents]: doc/parents.md
-[Puppet]: http://puppetlabs.com/
+[Puppet]: https://www.puppet.com/
 [Roles]: roles/README.md
 [Tests]: tests/README.md
-[travis-badge]: https://img.shields.io/travis/tests-always-included/wick/master.svg
-[travis-link]: http://travis-ci.org/tests-always-included/wick
+[test-badge]: https://github.com/tests-always-included/wick/actions/workflows/test.yml/badge.svg
+[test-link]: https://github.com/tests-always-included/wick/actions/workflows/test.yml
 [wickFormula]: bin/README.md#wickformula
 [wickExplorer]: bin/README.md#wickexplorer
 [wick-infect]: formulas/wick-infect/README.md

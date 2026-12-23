@@ -140,6 +140,12 @@ Public: List of formulas with their arguments.  Try to avoid logging these.
 Public: Commands to execute in order to make the formula execute.  This will only add an entry if there is a "run" script.  The command may have arguments appended so try to avoid logging these.
 
 
+`WICK_FORMULA_LIST_WITH_RUN`
+----------------------------
+
+Public: Names of the formulas in `WICK_FORMULA_COMMANDS`, without arguments and in the same order.  This is safe to log.
+
+
 `wickFormula()`
 ---------------
 

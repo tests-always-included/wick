@@ -81,7 +81,7 @@ wickDebug() {
         list="$DEBUG"
 
         while [[ -n "$list" ]]; do
-            name=${DEBUG%% *}
+            name=${list%% *}
             list=${list#* }
 
             if [[ "$list" == "$name" ]]; then

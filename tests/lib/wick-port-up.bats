@@ -14,3 +14,14 @@ setup() {
     mock-command netstat wick-port-up/linux
     ! wickPortUp udp 22
 }
+
+@test "lib/wick-port-up: invalid port" {
+    wickError() {
+        echo "$*"
+    }
+    mock-command netstat wick-port-up/linux
+    run wickPortUp tcp '22$/ || 1 || /'
+    [ "$status" -eq 2 ]
+    run wickPortUp tcp
+    [ "$status" -eq 2 ]
+}

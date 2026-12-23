@@ -28,7 +28,13 @@
 wickPortUp() {
     local port result
 
-    port=$2
+    port=${2-}
+
+    if [[ -z "$port" ]] || [[ "$port" == *[!0-9]* ]]; then
+        wickError "Only accepts a port number, not '$port'"
+
+        return 2
+    fi
 
     case $1 in
         tcp|TCP)

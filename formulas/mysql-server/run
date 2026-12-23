@@ -22,6 +22,6 @@ wickRandomString password 30
 # Must start the service in order to configure the root password
 wickService start mysqld
 /usr/bin/mysqladmin -u root password "$password"
-wickMakeFile --template my.cnf.mo /root/.my.cnf --mode=0644
+wickMakeFile --template my.cnf.mo /root/.my.cnf --mode=0600
 wickService enable mysqld
 wickService force-state mysqld "$start"

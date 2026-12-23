@@ -16,9 +16,9 @@
 #
 #   # Directory is automatically removed for you after this script.
 #
-# Returns nothing.
+# Returns nothing.  Fails when the directory can not be created.
 wickTempDir() {
-    local base dir
+    local attempt base dir
 
     base="/tmp"
 
@@ -29,7 +29,7 @@ wickTempDir() {
 
     base="${base}/wick."
 
-    while true; do
+    for attempt in {1..20}; do
         wickRandomString dir 16 || return $?
         dir="$base$dir"
 
@@ -47,4 +47,8 @@ wickTempDir() {
             wickDebug "Temporary directory already exists: $dir" || return $?
         fi
     done
+
+    wickError "Unable to create a temporary directory: $dir"
+
+    return 1
 }
